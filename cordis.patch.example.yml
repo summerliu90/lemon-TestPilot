@@ -1,0 +1,16 @@
+- id: llm-pi-ai
+  config:
+    providers:
+      my-gateway:
+        apiKeyEnv: THIRD_PARTY_API_KEY
+        api: openai-completions
+        baseURL: https://gateway.example.invalid/v1
+        compat:
+          supportsDeveloperRole: false
+          maxTokensField: max_tokens
+        models:
+          - id: MODEL_ID
+- id: agent-default-model
+  config:
+    provider: my-gateway
+    model: MODEL_ID

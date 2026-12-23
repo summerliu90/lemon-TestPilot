@@ -13,3 +13,10 @@ data/backups/
 
 logs/
 data/keys/
+
+.dsh-course/
+
+.local-runtime/
+
+# Local Harness packages are installed separately
+/plugins/lemon-*-harness/

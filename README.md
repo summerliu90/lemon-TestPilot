@@ -68,3 +68,21 @@ npm run build
 
 
 
+
+## Harness 接入与用例入库
+
+工作台与 Adapter 分别启动。仓库提供路由、适配器和检查脚本。四个插件包需单独取得。使用当前 main 时只合并插件包中的 plugins/ 目录，保留已有配置，不要用旧版增量包覆盖工作台源码。检查每个 plugins/lemon-*-harness/ 下都有 package.json、cordis.patch.yml、lib/index.js 和 skills 目录。
+
+以下 macOS 示例假设已配置可用的 headless-third-party 环境、模型及凭据。注册和启动 Adapter 使用同一 DSH_HOME。若使用其他配置目录，请改为实际路径。模型凭据可通过环境变量或本机 .env.harness 提供，不要提交密钥。
+
+```bash
+export DSH_HOME="$PWD/.dsh-course"
+export HARNESS_PROVIDER=third-party
+bash scripts/register-course-plugins.sh
+bash scripts/register-course-plugins.sh check
+node adapter.mjs
+```
+
+首次安装需要 npm 网络访问。保持该终端运行，另开终端从项目目录执行 npm run deploy。已安装依赖的项目可运行 npm run build 后执行 npm start。4310 的 /health 仅列出支持的名称。通过 node scripts/verify-workbench.mjs 可实际调用四个模型任务并写入测试记录，可能产生费用。
+
+打开「AI 测试助手」，先选择所属模块，单选「测试用例生成」，输入需求背景和验收标准。识别任务与缺项后执行。检查 Harness 插件、运行配置、会话编号和业务内容，再点「审核通过并入用例库」。在用例库搜索执行 ID 去掉 run_ 后的部分。已复核的历史记录如含有效 Harness 用例，可在详情点击「入用例库」。重复操作不会重复入库。
