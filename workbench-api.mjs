@@ -125,7 +125,26 @@ export function createWorkbench(db){
           const insert=db.prepare("INSERT INTO cases(id,code,title,module_id,priority,case_type,version,status,source_task_id,content_json,archived,created_at,updated_at) VALUES(?,?,?,?,?,?,1,'未执行',?,?,0,?,?)")
           const audit=db.prepare("INSERT INTO audit(entity_type,entity_id,action,detail,created_at) VALUES('case',?,'审核入库',?,?)")
           const fmt=v=>Array.isArray(v)?v.map(fmt).join('\n'):typeof v==='object'&&v?JSON.stringify(v):String(v??'').trim()
-          const codes=batch.map((c,i)=>{
+          // Match within the current module. Repeated generations can reword titles and steps.
+          const normalize=v=>fmt(v).normalize('NFKC').replace(/\s+/g,' ').trim()
+          const requestKey=input=>JSON.stringify([
+            normalize(input?.text).replace(/^\/lemon-testcase\s+/,''),
+            input?.attachments||[]
+          ])
+          const fingerprint=(title,c)=>JSON.stringify([title,c.precondition,c.steps,c.expected,c.testData].map(normalize))
+          const known=new Map(), byId=new Map(), skipped=[], codes=[]
+          const request=requestKey(run.input)
+          const rows=db.prepare(`SELECT c.code,c.title,c.content_json,w.input_json
+            FROM cases c LEFT JOIN workflow_runs w ON w.id=c.source_task_id
+            WHERE c.module_id IS ? AND c.archived=0 ORDER BY c.created_at,c.code`).all(run.moduleId||null)
+          for(const row of rows){
+            const old=parse(row.content_json,{})
+            known.set(fingerprint(row.title,old),row.code)
+            if(old?.harness?.skill==='lemon-testcase' && normalize(old.originalId) &&
+               row.input_json && requestKey(parse(row.input_json,{}))===request)
+              byId.set(normalize(old.originalId),row.code)
+          }
+          batch.forEach((c,i)=>{
             const title=fmt(c?.title)||fmt(c?.requirement)||fmt(c?.name)
             const steps=fmt(c?.steps).split(/\r?\n/).filter(Boolean)
             const expected=fmt(c?.expected)
@@ -133,11 +152,19 @@ export function createWorkbench(db){
             const code='TC-'+id.slice(4)+'-'+String(i+1).padStart(3,'0')
             const caseId=makeId('case')
             const content={precondition:fmt(c.precondition),steps,expected,testData:fmt(c.testData??c.test_data),originalId:c.id,harness:h}
+            const key=fingerprint(title,content), original=normalize(c.id)
+            const existing=known.get(key)||byId.get(original)
+            if(existing){
+              skipped.push({index:i+1,originalId:original,existingCode:existing,reason:known.has(key)?'内容相同':'相同需求和用例编号'})
+              return
+            }
+            known.set(key,code)
+            if(original)byId.set(original,code)
             insert.run(caseId,code,title,run.moduleId||null,['P0','P1','P2'].includes(c.priority)?c.priority:'P1',fmt(c.caseType??c.case_type)||'功能',id,json(content),ts,ts)
             audit.run(caseId,id,ts)
-            return code
+            codes.push(code)
           })
-          review.caseImport={codes,createdAt:ts}
+          review.caseImport={codes,skipped,createdAt:ts}
         }
         db.prepare('UPDATE workflow_runs SET status=?,review_json=?,updated_at=? WHERE id=?').run(approve?'已完成':'待补充',json(review),ts,id)
         db.exec('COMMIT')
