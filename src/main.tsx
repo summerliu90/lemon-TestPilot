@@ -1,3 +1,4 @@
+import {BatchPage} from './BatchPage'
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
@@ -12,12 +13,12 @@ import './styles.css';
 import { AssistantPage, OrchestrationPage, RunsPage, SandboxPage } from './workbench';
 
 type Row = Record<string, any>;
-type PageKey = 'dashboard'|'assistant'|'runs'|'cases'|'bug'|'logs'|'sql'|'regression'|'reports'|'knowledge'|'orchestration'|'sandbox'|'settings';
+type PageKey = 'batch'|'dashboard'|'assistant'|'runs'|'cases'|'bug'|'logs'|'sql'|'regression'|'reports'|'knowledge'|'orchestration'|'sandbox'|'settings';
 type Drawer = { type: string; item: Row } | null;
 
 const NAV: {id:PageKey;label:string;icon:React.ReactNode}[] = [
   {id:'dashboard',label:'工作台首页',icon:<Home/>},{id:'assistant',label:'AI 测试助手',icon:<Sparkles/>},{id:'runs',label:'执行记录',icon:<GitBranch/>},
-  {id:'cases',label:'用例库',icon:<ListChecks/>},{id:'bug',label:'Bug 分析',icon:<Bug/>},
+  {id:'batch',label:'测试数据',icon:<Database/>},{id:'cases',label:'用例库',icon:<ListChecks/>},{id:'bug',label:'Bug 分析',icon:<Bug/>},
   {id:'logs',label:'日志分析',icon:<SquareTerminal/>},{id:'sql',label:'SQL 分析',icon:<Database/>},
   {id:'regression',label:'回归测试',icon:<ClipboardCheck/>},{id:'reports',label:'测试报告',icon:<FileBarChart/>},
   {id:'knowledge',label:'知识库',icon:<BookOpen/>},{id:'orchestration',label:'工作台编排',icon:<Settings/>},{id:'sandbox',label:'案例验证',icon:<TestTube2/>},
@@ -62,7 +63,7 @@ function App(){
     <main className="main">
       <header className="topbar"><div><span className="eyebrow">PERSONAL WORKSPACE</span><h1>{NAV.find(n=>n.id===page)?.label}</h1></div><div className="top-actions"><button className="button subtle" onClick={()=>setPage('knowledge')}><BookOpen/>维护知识</button><button className="button primary" onClick={()=>setPage('assistant')}><Plus/>新建任务</button></div></header>
       <div className="content">
-        {page==='dashboard'&&<Dashboard {...props}/>} {page==='assistant'&&<AssistantPage {...props}/>} {page==='runs'&&<RunsPage {...props}/>} {page==='cases'&&<CasesPage {...props}/>}
+        {page==='batch'&&<BatchPage/>} {page==='dashboard'&&<Dashboard {...props}/>} {page==='assistant'&&<AssistantPage {...props}/>} {page==='runs'&&<RunsPage {...props}/>} {page==='cases'&&<CasesPage {...props}/>}
         {['bug','logs','sql'].includes(page)&&<AnalysisPage {...props} taskType={page}/>} {page==='regression'&&<RegressionPage {...props}/>} 
         {page==='reports'&&<ReportsPage {...props}/>} {page==='knowledge'&&<KnowledgePage {...props}/>} {page==='orchestration'&&<OrchestrationPage {...props}/>} {page==='sandbox'&&<SandboxPage {...props}/>} {page==='settings'&&<SettingsPage {...props}/>}
       </div>

@@ -1,0 +1,15 @@
+.batch74 fieldset{border:0;padding:0;min-width:0;margin:0}
+.batch74 .batchHead,.batch74 .chips74{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:14px 0}
+.batch74 .batchHead:first-child{margin-top:0}
+.batch74 .batchGrid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}
+.batch74 textarea{display:block;width:100%;margin-top:8px;line-height:1.65;min-height:140px;resize:vertical}
+.batch74 .upload74{display:flex;position:relative;align-items:center;justify-content:center;flex-direction:column;gap:10px;border:1px dashed #8eacc4;background:#f5f9fc;border-radius:12px;text-align:center;padding:18px;overflow-wrap:anywhere}
+.batch74 .upload74 input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.batch74 .upload74:focus-within{outline:2px solid #347894}
+.batch74 p,.batch74 small{color:#52657c;line-height:1.7;margin:12px 0}
+.batch74 .chips74{justify-content:flex-start}.batch74 .chips74 span{padding:6px 10px;background:#edf5fc;border-radius:6px}
+.batch74 input[type=number]{width:110px}.batch74 input[type=checkbox]{width:auto;height:auto}
+.batch74 .field74{display:grid;grid-template-columns:1fr 1fr 3fr 80px;gap:14px;align-items:start;padding:12px 0;border-bottom:1px solid #e5ebf2;overflow-wrap:anywhere}
+.batch74 .field74 input:not([type=checkbox]),.batch74 table{width:100%}.batch74 td,.batch74 th{padding:10px;text-align:left;white-space:nowrap}
+.batch74 [role=alert]{color:#a53326}
+@media(max-width:850px){.batch74 .batchGrid,.batch74 .field74{grid-template-columns:1fr}}
